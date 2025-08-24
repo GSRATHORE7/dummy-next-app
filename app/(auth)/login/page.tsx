@@ -1,29 +1,40 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import Button from '@/components/ui/Button';
 import Card, { CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function LoginPage() {
+    const router = useRouter();
+    const { login, state, clearError } = useAuth();
     const [formData, setFormData] = useState({
-        email: '',
+        username: '',
         password: '',
         rememberMe: false,
     });
-    const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
+
+    // Redirect if already authenticated
+    useEffect(() => {
+        if (state.isAuthenticated) {
+            router.push('/dashboard');
+        }
+    }, [state.isAuthenticated, router]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
+        const success = await login({
+            username: formData.username,
+            password: formData.password,
+        });
 
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-
-        console.log('Login attempt:', formData);
-        setIsLoading(false);
+        if (success) {
+            router.push('/dashboard');
+        }
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -32,6 +43,8 @@ export default function LoginPage() {
             ...prev,
             [name]: type === 'checkbox' ? checked : value,
         }));
+        // Clear error when user starts typing
+        if (state.error) clearError();
     };
 
     return (
@@ -61,20 +74,20 @@ export default function LoginPage() {
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={handleSubmit} className="space-y-4">
-                            {/* Email Field */}
+                            {/* Username Field */}
                             <div>
-                                <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
-                                    Email Address
+                                <label htmlFor="username" className="block text-sm font-medium text-foreground mb-2">
+                                    Username
                                 </label>
                                 <input
-                                    type="email"
-                                    id="email"
-                                    name="email"
-                                    value={formData.email}
+                                    type="text"
+                                    id="username"
+                                    name="username"
+                                    value={formData.username}
                                     onChange={handleInputChange}
                                     required
                                     className="w-full h-11 px-3 py-2 border border-input bg-background rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors"
-                                    placeholder="Enter your email"
+                                    placeholder="Enter your username"
                                 />
                             </div>
 
@@ -137,9 +150,9 @@ export default function LoginPage() {
                             <Button
                                 type="submit"
                                 className="w-full h-11"
-                                disabled={isLoading}
+                                disabled={state.isLoading}
                             >
-                                {isLoading ? (
+                                {state.isLoading ? (
                                     <div className="flex items-center space-x-2">
                                         <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
                                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -152,6 +165,23 @@ export default function LoginPage() {
                                 )}
                             </Button>
                         </form>
+
+                        {/* Error Display */}
+                        {state.error && (
+                            <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+                                <p className="text-sm text-destructive">{state.error}</p>
+                            </div>
+                        )}
+
+                        {/* Login Credentials Suggestions */}
+                        <div className="mt-4 p-4 bg-muted/30 rounded-lg">
+                            <h4 className="text-sm font-medium text-foreground mb-2">💡 Demo Login Credentials</h4>
+                            <div className="space-y-2 text-xs text-muted-foreground">
+                                <p><strong>Username:</strong> emilys</p>
+                                <p><strong>Password:</strong> emilyspass</p>
+                                <p className="text-xs opacity-75">These are test credentials from DummyJSON API</p>
+                            </div>
+                        </div>
 
                         {/* Divider */}
                         <div className="relative my-6">

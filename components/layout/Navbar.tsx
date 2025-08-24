@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { usePersistentCart } from '@/hooks/usePersistentCart';
+import { useAuth } from '@/contexts/AuthContext';
 import CartDropdown from '@/components/ui/CartDropdown';
 
 interface NavbarProps {
@@ -14,10 +15,12 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const { state, toggleCart, closeCart } = usePersistentCart();
+    const { state: authState, logout } = useAuth();
 
     const navigationItems = [
         { name: 'Home', href: '/', current: true },
         { name: 'Shop', href: '/shop', current: false },
+        ...(authState.isAuthenticated ? [{ name: 'Dashboard', href: '/dashboard', current: false }] : []),
         { name: 'Categories', href: '#', current: false },
         { name: 'Deals', href: '#', current: false },
         { name: 'About', href: '#', current: false },
@@ -141,18 +144,34 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
 
                         {/* User menu */}
                         <div className="flex items-center space-x-2">
-                            <Link
-                                href="/auth/login"
-                                className="hidden sm:block text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                            >
-                                Sign In
-                            </Link>
-                            <Link
-                                href="/auth/signup"
-                                className="hidden sm:block h-8 px-3 py-1 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
-                            >
-                                Sign Up
-                            </Link>
+                            {!authState.isAuthenticated ? (
+                                <>
+                                    <Link
+                                        href="/auth/login"
+                                        className="hidden sm:block text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                                    >
+                                        Sign In
+                                    </Link>
+                                    <Link
+                                        href="/auth/signup"
+                                        className="hidden sm:block h-8 px-3 py-1 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
+                                    >
+                                        Sign Up
+                                    </Link>
+                                </>
+                            ) : (
+                                <div className="flex items-center space-x-3">
+                                    <span className="hidden sm:block text-sm text-muted-foreground">
+                                        Hi, {authState.user?.firstName || authState.user?.username}
+                                    </span>
+                                    <button
+                                        onClick={logout}
+                                        className="hidden sm:block text-sm text-muted-foreground hover:text-foreground transition-colors"
+                                    >
+                                        Logout
+                                    </button>
+                                </div>
+                            )}
                             <button className="p-2 text-muted-foreground hover:text-foreground transition-colors">
                                 <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
                                     <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
