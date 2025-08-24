@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import axios from 'axios';
+import api from '@/lib/axios';
 import { useDebounce } from './useDebounce';
 
 export interface Product {
@@ -44,7 +44,7 @@ export const useShop = (): UseShopReturn => {
         try {
             setLoading(true);
             setError(null);
-            const response = await axios.get('https://dummyjson.com/products');
+            const response = await api.get('/products');
 
             // Validate and sanitize the response data
             if (response.data && Array.isArray(response.data.products)) {

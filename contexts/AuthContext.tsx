@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import api from '@/lib/axios';
 
 // Types
 export interface User {
@@ -58,15 +59,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (token) {
         try {
           setState(prev => ({ ...prev, isLoading: true }));
-          const response = await fetch('https://dummyjson.com/auth/me', {
-            headers: {
-              'Authorization': `Bearer ${token}`,
-            },
-            credentials: 'include',
-          });
+          const response = await api.get('/auth/me');
 
-          if (response.ok) {
-            const user = await response.json();
+          if (response.status === 200) {
+            const user = response.data;
             setState({
               user,
               isAuthenticated: true,
@@ -93,23 +89,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
 
-      const response = await fetch('https://dummyjson.com/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: credentials.username,
-          password: credentials.password,
-          expiresInMins: 60, // Token expires in 1 hour
-        }),
-        credentials: 'include',
+      const response = await api.post('/auth/login', {
+        username: credentials.username,
+        password: credentials.password,
+        expiresInMins: 60, // Token expires in 1 hour
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        
+      if (response.status === 200) {
+        const data = response.data;
+
         // Store token in localStorage
         localStorage.setItem('accessToken', data.accessToken);
-        
+
         // Update state
         setState({
           user: {
@@ -128,20 +119,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         return true;
       } else {
-        const errorData = await response.json();
         setState(prev => ({
           ...prev,
           isLoading: false,
-          error: errorData.message || 'Login failed',
+          error: 'Login failed',
         }));
         return false;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Login error:', error);
       setState(prev => ({
         ...prev,
         isLoading: false,
-        error: 'Network error. Please try again.',
+        error: error.response?.data?.message || 'Network error. Please try again.',
       }));
       return false;
     }
