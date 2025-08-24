@@ -50,7 +50,7 @@ export default function ForgotPasswordPage() {
                             </h2>
 
                             <p className="text-muted-foreground mb-6">
-                                We've sent a password reset link to{' '}
+                                We&apos;ve sent a password reset link to{' '}
                                 <span className="font-medium text-foreground">{email}</span>
                             </p>
 
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
                     {/* Additional Help */}
                     <div className="mt-6 text-center">
                         <p className="text-sm text-muted-foreground mb-4">
-                            Didn't receive the email? Check your spam folder or
+                            Didn&apos;t receive the email? Check your spam folder or
                         </p>
                         <Button
                             onClick={() => setIsSubmitted(false)}
@@ -103,7 +103,7 @@ export default function ForgotPasswordPage() {
                     </Link>
                     <h1 className="text-2xl font-bold text-foreground">Forgot your password?</h1>
                     <p className="text-muted-foreground mt-2">
-                        No worries! Enter your email and we'll send you reset instructions
+                        No worries! Enter your email and we&apos;ll send you reset instructions
                     </p>
                 </div>
 
@@ -112,7 +112,7 @@ export default function ForgotPasswordPage() {
                     <CardHeader className="text-center">
                         <CardTitle>Reset Password</CardTitle>
                         <CardDescription>
-                            Enter your email address and we'll send you a link to reset your password
+                            Enter your email address and we&apos;ll send you a link to reset your password
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -173,7 +173,7 @@ export default function ForgotPasswordPage() {
                     <div className="bg-muted/50 rounded-lg p-4">
                         <h3 className="text-sm font-medium text-foreground mb-2">Need help?</h3>
                         <p className="text-xs text-muted-foreground mb-3">
-                            If you're still having trouble, contact our support team
+                            If you&apos;re still having trouble, contact our support team
                         </p>
                         <div className="flex flex-col sm:flex-row gap-2 justify-center">
                             <Link href="/help">

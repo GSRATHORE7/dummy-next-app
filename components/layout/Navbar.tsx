@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { usePersistentCart } from '@/hooks/usePersistentCart';
+import CartDropdown from '@/components/ui/CartDropdown';
 
 interface NavbarProps {
     className?: string;
@@ -11,10 +13,11 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ className }) => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const { state, toggleCart, closeCart } = usePersistentCart();
 
     const navigationItems = [
-        { name: 'Home', href: '#', current: true },
-        { name: 'Shop', href: '#', current: false },
+        { name: 'Home', href: '/', current: true },
+        { name: 'Shop', href: '/shop', current: false },
         { name: 'Categories', href: '#', current: false },
         { name: 'Deals', href: '#', current: false },
         { name: 'About', href: '#', current: false },
@@ -44,18 +47,18 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
                 <div className="flex h-16 items-center justify-between">
                     {/* Logo */}
                     <div className="flex items-center">
-                        <a href="#" className="flex items-center space-x-2">
+                        <Link href="/" className="flex items-center space-x-2">
                             <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
                                 <span className="text-white font-bold text-lg">S</span>
                             </div>
                             <span className="text-xl font-bold text-foreground">StoreFront</span>
-                        </a>
+                        </Link>
                     </div>
 
                     {/* Desktop Navigation */}
                     <div className="hidden lg:flex lg:items-center lg:space-x-8">
                         {navigationItems.map((item) => (
-                            <a
+                            <Link
                                 key={item.name}
                                 href={item.href}
                                 className={cn(
@@ -64,7 +67,7 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
                                 )}
                             >
                                 {item.name}
-                            </a>
+                            </Link>
                         ))}
                     </div>
 
@@ -116,14 +119,25 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
                         </button>
 
                         {/* Cart */}
-                        <button className="relative p-2 text-muted-foreground hover:text-foreground transition-colors">
-                            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m8 0V9a2 2 0 00-2-2H9a2 2 0 00-2 2v4.01" />
-                            </svg>
-                            <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-xs text-primary-foreground flex items-center justify-center">
-                                5
-                            </span>
-                        </button>
+                        <div className="relative">
+                            <button
+                                onClick={toggleCart}
+                                className="relative p-2 text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                </svg>
+                                {state.totalItems > 0 && (
+                                    <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-primary text-xs text-primary-foreground flex items-center justify-center">
+                                        {state.totalItems}
+                                    </span>
+                                )}
+                            </button>
+                            <CartDropdown
+                                isOpen={state.isOpen}
+                                onClose={closeCart}
+                            />
+                        </div>
 
                         {/* User menu */}
                         <div className="flex items-center space-x-2">
@@ -196,7 +210,7 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
                     <div className="lg:hidden border-t bg-background">
                         <div className="px-2 pt-2 pb-3 space-y-1">
                             {navigationItems.map((item) => (
-                                <a
+                                <Link
                                     key={item.name}
                                     href={item.href}
                                     className={cn(
@@ -207,7 +221,7 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
                                     )}
                                 >
                                     {item.name}
-                                </a>
+                                </Link>
                             ))}
                         </div>
 

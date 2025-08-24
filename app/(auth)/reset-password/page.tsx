@@ -103,7 +103,7 @@ export default function ResetPasswordPage() {
                     {/* Additional Info */}
                     <div className="mt-6 text-center">
                         <p className="text-sm text-muted-foreground">
-                            Didn't reset your password?{' '}
+                            Didn&apos;t reset your password?{' '}
                             <Link href="/help" className="text-primary hover:text-primary/80">
                                 Contact support
                             </Link>
@@ -303,7 +303,7 @@ export default function ResetPasswordPage() {
                 <div className="mt-6 bg-muted/50 rounded-lg p-4">
                     <h3 className="text-sm font-medium text-foreground mb-2">💡 Security Tips</h3>
                     <ul className="text-xs text-muted-foreground space-y-1">
-                        <li>• Use a unique password that you don't use elsewhere</li>
+                        <li>• Use a unique password that you don&apos;t use elsewhere</li>
                         <li>• Consider using a password manager for better security</li>
                         <li>• Enable two-factor authentication if available</li>
                     </ul>

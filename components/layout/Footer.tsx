@@ -131,7 +131,7 @@ const Footer: React.FC<FooterProps> = ({ className }) => {
                             <span className="text-xl font-bold text-foreground">StoreFront</span>
                         </div>
                         <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-                            Your trusted destination for quality products and exceptional shopping experiences. We're committed to bringing you the best selection with outstanding customer service.
+                            Your trusted destination for quality products and exceptional shopping experiences. We&apos;re committed to bringing you the best selection with outstanding customer service.
                         </p>
 
                         {/* Social Links */}

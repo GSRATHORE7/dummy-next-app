@@ -1,6 +1,7 @@
 import Layout from '@/components/layout/Layout';
 import Button from '@/components/ui/Button';
 import Card, { CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
+import Link from 'next/link';
 
 export default function Home() {
     return (
@@ -18,9 +19,11 @@ export default function Home() {
                         Your trusted destination for quality products and exceptional shopping experiences
                     </p>
                     <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
-                        <Button size="lg" className="animate-fade-in">
-                            Shop Now
-                        </Button>
+                        <Link href="/shop">
+                            <Button size="lg" className="animate-fade-in">
+                                Shop Now
+                            </Button>
+                        </Link>
                         <Button variant="outline" size="lg" className="animate-fade-in">
                             View Categories
                         </Button>
@@ -72,7 +75,7 @@ export default function Home() {
                             </CardHeader>
                             <CardContent>
                                 <p className="text-sm text-muted-foreground">
-                                    Our customer support team is available around the clock to assist you with any questions, concerns, or special requests. We're committed to your satisfaction.
+                                    Our customer support team is available around the clock to assist you with any questions, concerns, or special requests. We&apos;re committed to your satisfaction.
                                 </p>
                             </CardContent>
                         </Card>
