@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { usePersistentCart } from '@/hooks/usePersistentCart';
 import { CartItem } from '@/contexts/CartContext';
 import Button from './Button';
@@ -15,6 +16,7 @@ interface CartDropdownProps {
 
 export default function CartDropdown({ isOpen, onClose }: CartDropdownProps) {
     const { state, removeItem, updateQuantity, clearCart } = usePersistentCart();
+    const router = useRouter();
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     // Handle click outside to close dropdown
@@ -45,8 +47,8 @@ export default function CartDropdown({ isOpen, onClose }: CartDropdownProps) {
     };
 
     const handleCheckout = () => {
-        // TODO: Implement checkout logic
-        console.log('Proceeding to checkout...');
+        // Navigate to checkout page
+        router.push('/checkout');
         onClose();
     };
 

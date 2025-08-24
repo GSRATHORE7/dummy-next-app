@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/contexts/CartContext";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { CheckoutProvider } from "@/contexts/CheckoutContext";
 import { ReactNode } from "react";
 
 const geistSans = Geist({
@@ -31,7 +32,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
       >
         <AuthProvider>
           <CartProvider>
-            {children}
+            <CheckoutProvider>
+              {children}
+            </CheckoutProvider>
           </CartProvider>
         </AuthProvider>
       </body>
