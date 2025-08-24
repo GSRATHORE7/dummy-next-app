@@ -147,13 +147,13 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
                             {!authState.isAuthenticated ? (
                                 <>
                                     <Link
-                                        href="/auth/login"
+                                        href="/login"
                                         className="hidden sm:block text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
                                     >
                                         Sign In
                                     </Link>
                                     <Link
-                                        href="/auth/signup"
+                                        href="/signup"
                                         className="hidden sm:block h-8 px-3 py-1 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors"
                                     >
                                         Sign Up
@@ -264,13 +264,13 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
                         <div className="px-4 py-4 border-t">
                             <div className="space-y-2">
                                 <Link
-                                    href="/auth/login"
+                                    href="/login"
                                     className="block w-full text-center py-2 px-4 rounded-md border border-input bg-background text-sm font-medium text-foreground hover:bg-muted transition-colors"
                                 >
                                     Sign In
                                 </Link>
                                 <Link
-                                    href="/auth/signup"
+                                    href="/signup"
                                     className="block w-full text-center py-2 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
                                 >
                                     Sign Up
