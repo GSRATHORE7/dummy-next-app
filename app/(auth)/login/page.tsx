@@ -222,7 +222,7 @@ export default function LoginPage() {
                             <p className="text-sm text-muted-foreground">
                                 Don&apos;t have an account?{' '}
                                 <Link
-                                    href="/auth/signup"
+                                    href="/signup"
                                     className="text-primary hover:text-primary/80 font-medium transition-colors"
                                 >
                                     Sign up

@@ -15,7 +15,7 @@ export default function AuthGuard({ children, fallback }: AuthGuardProps) {
 
     useEffect(() => {
         if (!state.isLoading && !state.isAuthenticated) {
-            router.push('/auth/login');
+            router.push('/login');
         }
     }, [state.isAuthenticated, state.isLoading, router]);
 

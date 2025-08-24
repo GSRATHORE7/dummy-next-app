@@ -92,7 +92,7 @@ export default function ResetPasswordPage() {
                                 Your password has been reset. You can now sign in with your new password.
                             </p>
 
-                            <Link href="/auth/login">
+                            <Link href="/login">
                                 <Button className="w-full">
                                     Continue to sign in
                                 </Button>
@@ -288,11 +288,8 @@ export default function ResetPasswordPage() {
                         <div className="text-center mt-6">
                             <p className="text-sm text-muted-foreground">
                                 Remember your password?{' '}
-                                <Link
-                                    href="/auth/login"
-                                    className="text-primary hover:text-primary/80 font-medium transition-colors"
-                                >
-                                    Back to sign in
+                                <Link href="/login" className="text-primary hover:text-primary/80 font-medium transition-colors">
+                                    Back to login
                                 </Link>
                             </p>
                         </div>

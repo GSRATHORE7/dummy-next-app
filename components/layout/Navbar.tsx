@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { usePersistentCart } from '@/hooks/usePersistentCart';
 import { useAuth } from '@/contexts/AuthContext';
@@ -14,8 +15,30 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ className }) => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const { state, toggleCart, closeCart } = usePersistentCart();
     const { state: authState, logout } = useAuth();
+    const router = useRouter();
+    const userMenuRef = useRef<HTMLDivElement>(null);
+
+    // Close user menu when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+                setIsUserMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    // Close mobile menu when route changes
+    useEffect(() => {
+        setIsMobileMenuOpen(false);
+        setIsSearchOpen(false);
+        setIsUserMenuOpen(false);
+    }, [router]);
 
     const navigationItems = [
         { name: 'Home', href: '/', current: true },
@@ -30,6 +53,17 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
     const categories = [
         'Electronics', 'Clothing', 'Home & Garden', 'Sports', 'Books', 'Beauty'
     ];
+
+    const handleLogout = () => {
+        logout();
+        setIsUserMenuOpen(false);
+        router.push('/');
+    };
+
+    const handleProfileClick = () => {
+        setIsUserMenuOpen(false);
+        router.push('/dashboard');
+    };
 
     return (
         <nav className={cn(
@@ -144,7 +178,16 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
 
                         {/* User menu */}
                         <div className="flex items-center space-x-2">
-                            {!authState.isAuthenticated ? (
+                            {authState.isLoading ? (
+                                // Loading state
+                                <div className="flex items-center space-x-2">
+                                    <div className="h-8 w-8 rounded-full bg-muted animate-pulse"></div>
+                                    <div className="hidden sm:block">
+                                        <div className="h-4 w-20 bg-muted rounded animate-pulse"></div>
+                                    </div>
+                                </div>
+                            ) : !authState.isAuthenticated ? (
+                                // Unauthenticated state
                                 <>
                                     <Link
                                         href="/login"
@@ -160,25 +203,106 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
                                     </Link>
                                 </>
                             ) : (
-                                <div className="flex items-center space-x-3">
-                                    <span className="hidden sm:block text-sm text-muted-foreground">
-                                        Hi, {authState.user?.firstName || authState.user?.username}
-                                    </span>
+                                // Authenticated state with dropdown
+                                <div className="relative" ref={userMenuRef}>
                                     <button
-                                        onClick={logout}
-                                        className="hidden sm:block text-sm text-muted-foreground hover:text-foreground transition-colors"
+                                        onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                                        className="flex items-center space-x-2 p-1 rounded-full hover:bg-muted transition-colors"
+                                        aria-label="User menu"
                                     >
-                                        Logout
+                                        <div className="h-8 w-8 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-white text-sm font-medium">
+                                            {authState.user?.firstName?.[0] || authState.user?.username?.[0] || 'U'}
+                                        </div>
+                                        <span className="hidden sm:block text-sm text-muted-foreground">
+                                            {authState.user?.firstName || authState.user?.username}
+                                        </span>
+                                        <svg
+                                            className={cn(
+                                                "h-4 w-4 text-muted-foreground transition-transform",
+                                                isUserMenuOpen ? "rotate-180" : ""
+                                            )}
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                        </svg>
                                     </button>
+
+                                    {/* User dropdown menu */}
+                                    {isUserMenuOpen && (
+                                        <div className="absolute right-0 mt-2 w-56 bg-background border border-input rounded-lg shadow-lg py-2 z-50">
+                                            {/* User info */}
+                                            <div className="px-4 py-3 border-b border-input">
+                                                <p className="text-sm font-medium text-foreground">
+                                                    {authState.user?.firstName} {authState.user?.lastName}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {authState.user?.email}
+                                                </p>
+                                            </div>
+
+                                            {/* Menu items */}
+                                            <div className="py-1">
+                                                <button
+                                                    onClick={handleProfileClick}
+                                                    className="w-full text-left px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                                                >
+                                                    <div className="flex items-center space-x-2">
+                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                                        </svg>
+                                                        <span>Profile</span>
+                                                    </div>
+                                                </button>
+                                                <button
+                                                    onClick={() => {
+                                                        setIsUserMenuOpen(false);
+                                                        router.push('/dashboard');
+                                                    }}
+                                                    className="w-full text-left px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                                                >
+                                                    <div className="flex items-center space-x-2">
+                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                                        </svg>
+                                                        <span>Dashboard</span>
+                                                    </div>
+                                                </button>
+                                                <button
+                                                    onClick={() => {
+                                                        setIsUserMenuOpen(false);
+                                                        router.push('/shop');
+                                                    }}
+                                                    className="w-full text-left px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                                                >
+                                                    <div className="flex items-center space-x-2">
+                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                                        </svg>
+                                                        <span>Shop</span>
+                                                    </div>
+                                                </button>
+                                            </div>
+
+                                            {/* Logout */}
+                                            <div className="border-t border-input pt-1">
+                                                <button
+                                                    onClick={handleLogout}
+                                                    className="w-full text-left px-4 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                                                >
+                                                    <div className="flex items-center space-x-2">
+                                                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                                        </svg>
+                                                        <span>Sign out</span>
+                                                    </div>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             )}
-                            <button className="p-2 text-muted-foreground hover:text-foreground transition-colors">
-                                <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center">
-                                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                    </svg>
-                                </div>
-                            </button>
                         </div>
 
                         {/* Mobile menu button */}
@@ -260,22 +384,74 @@ const Navbar: React.FC<NavbarProps> = ({ className }) => {
                             </div>
                         </div>
 
-                        {/* Mobile auth links */}
+                        {/* Mobile auth section */}
                         <div className="px-4 py-4 border-t">
-                            <div className="space-y-2">
-                                <Link
-                                    href="/login"
-                                    className="block w-full text-center py-2 px-4 rounded-md border border-input bg-background text-sm font-medium text-foreground hover:bg-muted transition-colors"
-                                >
-                                    Sign In
-                                </Link>
-                                <Link
-                                    href="/signup"
-                                    className="block w-full text-center py-2 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
-                                >
-                                    Sign Up
-                                </Link>
-                            </div>
+                            {authState.isLoading ? (
+                                <div className="space-y-2">
+                                    <div className="h-10 bg-muted rounded-md animate-pulse"></div>
+                                    <div className="h-10 bg-muted rounded-md animate-pulse"></div>
+                                </div>
+                            ) : !authState.isAuthenticated ? (
+                                <div className="space-y-2">
+                                    <Link
+                                        href="/login"
+                                        className="block w-full text-center py-2 px-4 rounded-md border border-input bg-background text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                                    >
+                                        Sign In
+                                    </Link>
+                                    <Link
+                                        href="/signup"
+                                        className="block w-full text-center py-2 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+                                    >
+                                        Sign Up
+                                    </Link>
+                                </div>
+                            ) : (
+                                <div className="space-y-3">
+                                    {/* User info */}
+                                    <div className="flex items-center space-x-3 p-3 bg-muted/30 rounded-md">
+                                        <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-white text-sm font-medium">
+                                            {authState.user?.firstName?.[0] || authState.user?.username?.[0] || 'U'}
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-medium text-foreground">
+                                                {authState.user?.firstName} {authState.user?.lastName}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {authState.user?.email}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Quick actions */}
+                                    <div className="space-y-2">
+                                        <button
+                                            onClick={() => {
+                                                setIsMobileMenuOpen(false);
+                                                router.push('/dashboard');
+                                            }}
+                                            className="w-full text-left py-2 px-3 rounded-md text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                                        >
+                                            Dashboard
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                setIsMobileMenuOpen(false);
+                                                router.push('/shop');
+                                            }}
+                                            className="w-full text-left py-2 px-3 rounded-md text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                                        >
+                                            Shop
+                                        </button>
+                                        <button
+                                            onClick={handleLogout}
+                                            className="w-full text-left py-2 px-3 rounded-md text-sm text-destructive hover:bg-destructive/10 transition-colors"
+                                        >
+                                            Sign out
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}

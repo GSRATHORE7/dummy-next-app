@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
                                     Try another email
                                 </Button>
 
-                                <Link href="/auth/login">
+                                <Link href="/login">
                                     <Button variant="secondary" className="w-full">
                                         Back to sign in
                                     </Button>
@@ -157,11 +157,8 @@ export default function ForgotPasswordPage() {
                         <div className="text-center mt-6">
                             <p className="text-sm text-muted-foreground">
                                 Remember your password?{' '}
-                                <Link
-                                    href="/auth/login"
-                                    className="text-primary hover:text-primary/80 font-medium transition-colors"
-                                >
-                                    Back to sign in
+                                <Link href="/login" className="text-primary hover:text-primary/80 font-medium transition-colors">
+                                    Back to login
                                 </Link>
                             </p>
                         </div>
