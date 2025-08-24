@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import Button from '@/components/ui/Button';
 import Card, { CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 export default function LoginPage() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const { login, state, clearError } = useAuth();
     const [formData, setFormData] = useState({
         username: '',
@@ -18,12 +19,15 @@ export default function LoginPage() {
     });
     const [showPassword, setShowPassword] = useState(false);
 
+    // Get redirect URL from query params
+    const redirectTo = searchParams.get('redirect') || '/dashboard';
+
     // Redirect if already authenticated
     useEffect(() => {
         if (state.isAuthenticated) {
-            router.push('/dashboard');
+            router.push(redirectTo);
         }
-    }, [state.isAuthenticated, router]);
+    }, [state.isAuthenticated, router, redirectTo]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -33,7 +37,7 @@ export default function LoginPage() {
         });
 
         if (success) {
-            router.push('/dashboard');
+            router.push(redirectTo);
         }
     };
 
